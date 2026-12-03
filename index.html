@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Parqués - Contador de Bajas y Muertes</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Parqués Bajas">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Contenedor de la Aplicación -->
+  <div id="app" class="app-container">
+
+    <!-- ========================================== -->
+    <!-- 1. PANTALLA DE CONFIGURACIÓN (SETUP)      -->
+    <!-- ========================================== -->
+    <section id="setup-screen" class="screen active">
+      <header class="screen-header">
+        <div class="logo-badge">
+          <svg class="icon-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="16" cy="16" r="1.5" fill="currentColor" />
+            <circle cx="8" cy="16" r="1.5" fill="currentColor" />
+            <circle cx="16" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <h1 class="app-title">Parqués Tracker</h1>
+        <p class="app-subtitle">Contador rápido de bajas y muertes en partida</p>
+      </header>
+
+      <div class="setup-card">
+        <div class="setup-section-title">
+          <span>Jugadores en la partida</span>
+          <span id="player-count-badge" class="badge">4 Jugadores</span>
+        </div>
+
+        <!-- Contenedor dinámico de jugadores -->
+        <div id="players-setup-list" class="players-setup-list">
+          <!-- Renderizado dinámicamente desde app.js -->
+        </div>
+
+        <div class="setup-actions-row">
+          <button id="btn-add-player" class="btn btn-secondary btn-sm" type="button">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Agregar Jugador
+          </button>
+          <button id="btn-reset-setup" class="btn btn-ghost btn-sm" type="button">
+            Restablecer
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <button id="btn-start-game" class="btn btn-primary btn-large btn-block" type="button">
+          <span>¡Iniciar Partida!</span>
+          <svg class="icon-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <button id="btn-resume-game" class="btn btn-outline btn-block hidden" type="button">
+          <svg class="icon-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Reanudar Partida Guardada
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- 2. PANTALLA DE JUEGO ACTIVO (BOARD)       -->
+    <!-- ========================================== -->
+    <section id="game-screen" class="screen">
+      <!-- Barra superior de juego -->
+      <header class="game-nav-bar">
+        <div class="game-status-pills">
+          <div class="game-timer-container">
+            <span class="timer-dot"></span>
+            <span id="game-timer" class="game-timer">00:00</span>
+          </div>
+          <div class="game-pot-pill" title="Pozo total acumulado ($200 por muerte o soplado)">
+            <span class="pot-icon">💰</span>
+            <span id="game-total-pot" class="pot-amount">$0</span>
+          </div>
+        </div>
+
+        <div class="game-nav-actions">
+          <!-- Botón de sonido -->
+          <button id="btn-toggle-sound" class="icon-circle-btn" title="Activar/Silenciar Sonido" aria-label="Sonido">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg class="icon-sound-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            </svg>
+          </button>
+
+          <!-- Botón de Deshacer Rápido -->
+          <button id="btn-quick-undo" class="icon-circle-btn disabled" title="Deshacer última captura" aria-label="Deshacer" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7v6h6"></path>
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+            </svg>
+          </button>
+
+          <!-- Botón de Estadísticas y Podio -->
+          <button id="btn-open-stats" class="btn btn-sm btn-accent" title="Ver Estadísticas">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 20V10"></path>
+              <path d="M12 20V4"></path>
+              <path d="M6 20v-6"></path>
+            </svg>
+            <span>Estadísticas</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Instrucción visual sutil -->
+      <div class="tap-hint-banner">
+        <span>⚔️ <strong>Comió</strong> (2 clics) · 💨 <strong>Soplado</strong> (1 clic) · Penitencia <strong>$200</strong></span>
+      </div>
+
+      <!-- Cuadrícula de Jugadores (Cards grandes táctiles) -->
+      <main id="game-players-grid" class="players-board-grid">
+        <!-- Renderizado dinámicamente con tarjetas táctiles -->
+      </main>
+
+      <!-- Barra inferior rápida -->
+      <footer class="game-bottom-bar">
+        <div class="last-action-wrap">
+          <div class="last-action-indicator" id="last-action-summary">
+            <span>Partida en curso</span>
+          </div>
+          <span id="db-sync-badge" class="db-sync-badge" title="Progreso guardado en base de datos">● BD Guardada</span>
+        </div>
+        <button id="btn-game-menu" class="btn btn-ghost btn-sm" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="12" cy="5" r="1"></circle>
+            <circle cx="12" cy="19" r="1"></circle>
+          </svg>
+          Opciones
+        </button>
+      </footer>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. MODAL / BOTTOM SHEET: SELECCIONAR VÍCTIMA -->
+    <!-- ========================================== -->
+    <div id="victim-sheet-backdrop" class="modal-backdrop hidden">
+      <div id="victim-sheet" class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="killer-badge-preview" id="sheet-killer-badge">
+            <!-- Icono y color del asesino -->
+          </div>
+          <div class="sheet-title-group">
+            <h3 class="sheet-title">¿A quién mató <span id="sheet-killer-name">Verde</span>?</h3>
+            <p class="sheet-subtitle">Toca a la víctima para registrar en 1 clic</p>
+          </div>
+          <button id="btn-close-victim-sheet" class="btn-close" aria-label="Cerrar">&times;</button>
+        </div>
+
+        <div id="victim-buttons-grid" class="victim-buttons-grid">
+          <!-- Botones grandes con los colores y nombres de los demás jugadores -->
+        </div>
+
+        <!-- Opción adicional para muerte especial (accidental / soplo / suicidio / salida) -->
+        <div class="sheet-special-option">
+          <button id="btn-cancel-victim-sheet" class="btn btn-ghost btn-sm btn-block">
+            Cancelar (No murió nadie)
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 4. MODAL DE ESTADÍSTICAS Y PODIO          -->
+    <!-- ========================================== -->
+    <div id="stats-modal-backdrop" class="modal-backdrop hidden">
+      <div class="stats-modal">
+        <header class="stats-modal-header">
+          <div class="stats-modal-title-wrap">
+            <h2 class="stats-modal-title">🏆 Estadísticas de Partida</h2>
+            <div class="stats-header-badges">
+              <span id="stats-total-kills-badge" class="badge badge-primary">0 Bajas</span>
+              <span id="stats-total-pot-badge" class="badge badge-gold">💰 Pozo: $0</span>
+            </div>
+          </div>
+          <button id="btn-close-stats" class="btn-close" aria-label="Cerrar">&times;</button>
+        </header>
+
+        <!-- Pestañas de Estadísticas -->
+        <nav class="stats-tabs-nav">
+          <button class="stats-tab-btn active" data-tab="tab-leaderboard">Podio</button>
+          <button class="stats-tab-btn" data-tab="tab-rivalry">¿Quién mató a quién?</button>
+          <button class="stats-tab-btn" data-tab="tab-awards">Premios</button>
+          <button class="stats-tab-btn" data-tab="tab-history">Historial</button>
+        </nav>
+
+        <div class="stats-modal-content">
+          <!-- Tab 1: Tabla de Clasificación / Podio -->
+          <div id="tab-leaderboard" class="stats-tab-pane active">
+            <div id="leaderboard-container" class="leaderboard-container">
+              <!-- Cards ordenadas por mejor desempeño -->
+            </div>
+          </div>
+
+          <!-- Tab 2: Matriz / Detalle Cara a Cara -->
+          <div id="tab-rivalry" class="stats-tab-pane">
+            <div class="rivalry-help-text">
+              Desglose detallado de las víctimas de cada jugador:
+            </div>
+            <div id="rivalry-breakdown-container" class="rivalry-breakdown-container">
+              <!-- Renderizado de cada jugador y a quién mató -->
+            </div>
+          </div>
+
+          <!-- Tab 3: Premios y Títulos de la Partida -->
+          <div id="tab-awards" class="stats-tab-pane">
+            <div id="awards-container" class="awards-grid">
+              <!-- 👑 El Verdugo, 💀 La Piñata, ⚔️ El Némesis, 🛡️ El Intocable -->
+            </div>
+          </div>
+
+          <!-- Tab 4: Historial de Jugadas con opción de borrar -->
+          <div id="tab-history" class="stats-tab-pane">
+            <div class="history-header-actions">
+              <span>Registro de eventos</span>
+              <span id="history-count" class="badge">0 eventos</span>
+            </div>
+            <div id="history-list" class="history-list">
+              <!-- Línea de tiempo de cada muerte -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Acciones del Modal de Estadísticas -->
+        <footer class="stats-modal-footer">
+          <button id="btn-share-whatsapp" class="btn btn-whatsapp" type="button">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
+            </svg>
+            Compartir Resumen
+          </button>
+          <button id="btn-end-game" class="btn btn-danger-outline" type="button">
+            Terminar Partida
+          </button>
+        </footer>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 5. MODAL DE MENÚ DE OPCIONES / REINICIO    -->
+    <!-- ========================================== -->
+    <div id="options-modal-backdrop" class="modal-backdrop hidden">
+      <div class="options-modal">
+        <h3 class="modal-title">Opciones de Partida</h3>
+        <p class="modal-text">¿Qué deseas hacer con la partida actual?</p>
+        <div class="modal-actions-column">
+          <button id="btn-edit-players" class="btn btn-secondary btn-block">
+            Editar Jugadores / Nombres
+          </button>
+          <button id="btn-restart-game" class="btn btn-danger btn-block">
+            Reiniciar Partida (Borrar Bajas)
+          </button>
+          <button id="btn-new-match" class="btn btn-outline btn-block">
+            Nueva Partida desde Cero
+          </button>
+          <button id="btn-close-options" class="btn btn-ghost btn-block">
+            Volver al Juego
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 6. TOAST NOTIFICACIÓN CON BOTÓN DESHACER  -->
+    <!-- ========================================== -->
+    <aside id="action-toast" class="action-toast hidden" role="alert" aria-live="polite">
+      <div class="toast-content">
+        <div id="toast-message" class="toast-message">
+          🟢 Verde mató a 🔴 Rojo
+        </div>
+        <button id="toast-undo-btn" class="toast-undo-btn" type="button">
+          Deshacer
+        </button>
+      </div>
+      <div id="toast-progress" class="toast-progress"></div>
+    </aside>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/sound.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

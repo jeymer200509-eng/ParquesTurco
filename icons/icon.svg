@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="primaryGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+  
+  <!-- 4 fichas en esquinas representando los colores de Parqués -->
+  <circle cx="150" cy="150" r="48" fill="#facc15" stroke="#ffffff" stroke-width="8"/>
+  <circle cx="362" cy="150" r="48" fill="#22c55e" stroke="#ffffff" stroke-width="8"/>
+  <circle cx="150" cy="362" r="48" fill="#3b82f6" stroke="#ffffff" stroke-width="8"/>
+  <circle cx="362" cy="362" r="48" fill="#ef4444" stroke="#ffffff" stroke-width="8"/>
+  
+  <!-- Dado central estilizado con espadas cruzadas de bajas -->
+  <rect x="186" y="186" width="140" height="140" rx="32" fill="url(#primaryGlow)"/>
+  <path d="M220 220 L292 292 M292 220 L220 292" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+</svg>
