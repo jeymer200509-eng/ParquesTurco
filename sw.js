@@ -1,4 +1,4 @@
-const CACHE_NAME = 'parques-tracker-v2';
+const CACHE_NAME = 'parques-tracker-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -6,7 +6,9 @@ const ASSETS_TO_CACHE = [
   './js/sound.js',
   './js/stats.js',
   './js/app.js',
-  './manifest.json'
+  './manifest.json',
+  './Awooxd.m4a',
+  './mayaaaa.m4a'
 ];
 
 self.addEventListener('install', (e) => {

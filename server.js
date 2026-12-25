@@ -143,7 +143,11 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.m4a': 'audio/mp4',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg'
 };
 
 function sendJson(res, statusCode, payload) {
@@ -210,9 +214,38 @@ function serveStaticFile(req, res, pathname) {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const cacheControl = ext === '.html' || ext === '.js' || ext === '.css' ? 'no-cache' : 'public, max-age=3600';
+
+    // Soporte de peticiones por rango (necesario para reproducir audio en Safari / iPhone)
+    const rangeHeader = req.headers.range;
+    if (rangeHeader) {
+      const match = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
+      let start = match && match[1] ? parseInt(match[1], 10) : 0;
+      let end = match && match[2] ? parseInt(match[2], 10) : stats.size - 1;
+      if (match && !match[1] && match[2]) {
+        start = Math.max(0, stats.size - parseInt(match[2], 10));
+        end = stats.size - 1;
+      }
+      if (isNaN(start) || isNaN(end) || start > end || start >= stats.size) {
+        res.writeHead(416, { 'Content-Range': `bytes */${stats.size}` });
+        return res.end();
+      }
+      end = Math.min(end, stats.size - 1);
+      res.writeHead(206, {
+        'Content-Type': contentType,
+        'Content-Range': `bytes ${start}-${end}/${stats.size}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Cache-Control': cacheControl
+      });
+      return fs.createReadStream(filePath, { start, end }).pipe(res);
+    }
+
     res.writeHead(200, {
       'Content-Type': contentType,
-      'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css' ? 'no-cache' : 'public, max-age=3600'
+      'Content-Length': stats.size,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': cacheControl
     });
     fs.createReadStream(filePath).pipe(res);
   });

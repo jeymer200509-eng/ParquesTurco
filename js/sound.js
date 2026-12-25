@@ -10,6 +10,43 @@ class SoundController {
   constructor() {
     this.enabled = localStorage.getItem('parques_sound_enabled') !== 'false';
     this.audioCtx = null;
+
+    // Audio que suena cuando alguien muere ($200)
+    this.penaltyAudioSrc = 'Awooxd.m4a';
+    this.penaltyAudio = new Audio(this.penaltyAudioSrc);
+    this.penaltyAudio.preload = 'auto';
+
+    // Audio que suena cuando alguien es soplado ($200)
+    this.sopladoAudioSrc = 'mayaaaa.m4a';
+    this.sopladoAudio = new Audio(this.sopladoAudioSrc);
+    this.sopladoAudio.preload = 'auto';
+  }
+
+  // Helper interno para reproducir un Audio HTML5 reiniciándolo desde el inicio
+  _playAudio(audioEl, vibrationPattern) {
+    this.vibrate(vibrationPattern);
+    if (!this.enabled || !audioEl) return;
+
+    try {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      const playPromise = audioEl.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(err => console.warn('No se pudo reproducir el audio:', err));
+      }
+    } catch (e) {
+      console.warn('Audio error:', e);
+    }
+  }
+
+  // Reproduce el audio de muerte/penitencia (Awooxd.m4a)
+  playPenalty(vibrationPattern = [40, 30, 60]) {
+    this._playAudio(this.penaltyAudio, vibrationPattern);
+  }
+
+  // Reproduce el audio de soplado (mayaaaa.m4a)
+  playSopladoAudio(vibrationPattern = [30, 40, 30]) {
+    this._playAudio(this.sopladoAudio, vibrationPattern);
   }
 
   // Inicializa el AudioContext en la primera interacción del usuario (requerido por navegadores móviles)

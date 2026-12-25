@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initSetupScreen();
   initSoundButton();
   initEventListeners();
+  initBackNavigationGuard();
   await restoreActiveMatchOnBoot();
 });
 
@@ -574,7 +575,7 @@ async function recordKill(killerId, victimId) {
   AppState.activeMatch.history.push(event);
   saveMatchToLocalStorage();
 
-  window.soundCtrl.playKill();
+  window.soundCtrl.playPenalty([40, 30, 60]); // Audio de penitencia: la víctima paga $200
   updateBoardStatsWithAnimation({ killer, victim, type: 'kill' });
   updateUndoButton();
 
@@ -608,7 +609,7 @@ async function recordSoplado(victimId) {
   AppState.activeMatch.history.push(event);
   saveMatchToLocalStorage();
 
-  window.soundCtrl.playSoplado();
+  window.soundCtrl.playSopladoAudio([30, 40, 30]); // Audio mayaaaa.m4a: el soplado paga $200
   updateBoardStatsWithAnimation({ victim, type: 'soplado' });
   updateUndoButton();
 
@@ -1061,6 +1062,65 @@ function switchToScreen(screenId) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const target = document.getElementById(screenId);
   if (target) target.classList.add('active');
+
+  if (screenId === 'game-screen') {
+    pushGameHistoryGuard();
+  }
+}
+
+function pushGameHistoryGuard() {
+  if (!window.history || !window.history.pushState) return;
+  if (!window.history.state || window.history.state.screen !== 'game') {
+    window.history.pushState({ screen: 'game' }, '', '#juego');
+  }
+}
+
+function initBackNavigationGuard() {
+  // Interceptar el gesto/botón "Atrás" en celular y navegador
+  window.addEventListener('popstate', () => {
+    const gameScreen = document.getElementById('game-screen');
+    const isInGame = gameScreen && gameScreen.classList.contains('active');
+    if (!isInGame || !AppState.activeMatch) return;
+
+    // Si hay algún modal abierto, cerrarlo primero en vez de salir de la partida
+    const victimModal = document.getElementById('victim-sheet-backdrop');
+    if (victimModal && !victimModal.classList.contains('hidden')) {
+      closeVictimSelection();
+      pushGameHistoryGuard();
+      return;
+    }
+    const statsModal = document.getElementById('stats-modal-backdrop');
+    if (statsModal && !statsModal.classList.contains('hidden')) {
+      closeStatsModal();
+      pushGameHistoryGuard();
+      return;
+    }
+    const optionsModal = document.getElementById('options-modal-backdrop');
+    if (optionsModal && !optionsModal.classList.contains('hidden')) {
+      optionsModal.classList.add('hidden');
+      pushGameHistoryGuard();
+      return;
+    }
+
+    // Confirmación antes de salir de la partida activa
+    const confirmExit = confirm('¿Estás seguro que quieres salir de la partida actual? (Tu progreso seguirá guardado)');
+    if (!confirmExit) {
+      pushGameHistoryGuard();
+    } else {
+      switchToScreen('setup-screen');
+      checkSavedMatchLocal();
+    }
+  });
+
+  // Aviso nativo del navegador si intenta cerrar o recargar la pestaña durante una partida
+  window.addEventListener('beforeunload', (e) => {
+    const gameScreen = document.getElementById('game-screen');
+    const isInGame = gameScreen && gameScreen.classList.contains('active');
+    if (isInGame && AppState.activeMatch) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 }
 
 function initSoundButton() {
